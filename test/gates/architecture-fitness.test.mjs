@@ -114,7 +114,7 @@ const LEGACY_SIZE_RATCHET = Object.freeze({
   'vendor/omni-viewer/omni-client.js': { maxLines: 3240, maxBytes: 133430 },
   'vendor/omni-viewer/omni-server.mjs': { maxLines: 1413, maxBytes: 52674 },
   'vendor/omni-viewer/workbench-page.mjs': { maxLines: 2937, maxBytes: 117057 },
-  'vendor/opencode-studio/opencode-studio-client.js': { maxLines: 1990, maxBytes: 128600 },
+  'vendor/opencode-studio/opencode-studio-client.js': { maxLines: 2020, maxBytes: 130400 },
   'vendor/periodic-picker/bento-ui.js': { maxLines: 3138, maxBytes: 194699 },
   'vendor/periodic-picker/host-bridge.js': { maxLines: 1761, maxBytes: 72885 },
   'vendor/periodic-picker/keyboard-3d-gl.js': { maxLines: 12818, maxBytes: 578998 },

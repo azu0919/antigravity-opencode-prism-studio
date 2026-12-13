@@ -433,6 +433,30 @@
             if (r.top < top) top = r.top;
           }
         }
+        // Lift above native workspace/project/checkout picker bar immediately above the composer (e.g. New Conversation)
+        if (activeCompEl && activeCompEl.isConnected) {
+          var scope = (isFn(activeCompEl.closest) && activeCompEl.closest('[data-testid="agent-input-box"]'))
+            || activeCompEl.parentElement;
+          for (var lvl = 0; lvl < 3 && scope && scope !== doc.body; lvl++) {
+            var btns = scope.querySelectorAll('button, [role="button"], [role="combobox"]');
+            var foundBar = false;
+            for (var bi = 0; bi < btns.length; bi++) {
+              var b = btns[bi];
+              if (!b || activeCompEl.contains(b) || (rootEl && rootEl.contains(b)) || (streamEl && streamEl.contains(b))) continue;
+              if (isFn(b.closest) && b.closest('.ag-cs-crab, .ag-cs-home-panel, [data-testid="autoscroll-viewport"]')) continue;
+              var br = getVisibleRect(b);
+              if (!br || br.height < 16 || br.height > 58 || br.width < 24) continue;
+              if (br.right > cRect.left - 8 && br.left < cRect.right + 8 && br.bottom <= cRect.top + 8 && (cRect.top - br.bottom) <= 56) {
+                if (br.top - 4 < top) top = br.top - 4;
+                foundBar = true;
+              }
+            }
+            if (foundBar) break;
+            var stid = scope.getAttribute && scope.getAttribute('data-testid');
+            if (stid === 'conversation-view' || stid === 'autoscroll-viewport') break;
+            scope = scope.parentElement;
+          }
+        }
       } catch {}
       return top;
     }
