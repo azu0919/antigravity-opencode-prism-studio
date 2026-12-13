@@ -842,16 +842,22 @@ test('CLI syncHostPluginRegistry safely initializes 0-byte config.json and prese
 
     assert.equal(cliInstaller.syncHostPluginRegistry(workDir, true), true);
     const enabledCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    assert.deepEqual(enabledCfg.plugins['obsidian-prism'], { enabled: true });
+    assert.deepEqual(enabledCfg.plugins['antigravity-opencode-prism-studio'], { enabled: true });
 
     enabledCfg.plugins['antigravity-prism'] = { enabled: true };
-    enabledCfg.sidecars = { 'obsidian-prism/daemon': { enabled: true }, other: { enabled: true } };
+    enabledCfg.sidecars = {
+      'antigravity-opencode-prism-studio/daemon': { enabled: true },
+      'obsidian-prism/daemon': { enabled: true },
+      other: { enabled: true },
+    };
     fs.writeFileSync(cfgPath, JSON.stringify(enabledCfg, null, 2), 'utf8');
 
     assert.equal(cliInstaller.syncHostPluginRegistry(workDir, false), true);
     const cleanedCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    assert.equal(cleanedCfg.plugins['antigravity-opencode-prism-studio'], undefined);
     assert.equal(cleanedCfg.plugins['obsidian-prism'], undefined);
     assert.equal(cleanedCfg.plugins['antigravity-prism'], undefined);
+    assert.equal(cleanedCfg.sidecars['antigravity-opencode-prism-studio/daemon'], undefined);
     assert.equal(cleanedCfg.sidecars['obsidian-prism/daemon'], undefined);
     assert.deepEqual(cleanedCfg.sidecars.other, { enabled: true });
     assert.equal(fs.existsSync(cachePath), false);

@@ -1,7 +1,7 @@
 {
-  "name": "obsidian-prism",
-  "displayName": "Obsidian Prism",
-  "description": "Optical UI & Motion Suite for Antigravity — unified 4-tier spring choreography, daylight crystal themes, 512K telemetry vial, and effort slider.",
+  "name": "antigravity-opencode-prism-studio",
+  "displayName": "Antigravity OpenCode Prism Studio",
+  "description": "Unified Antigravity studio plugin — Obsidian Prism Optical UI & motion suite, Ch27 OpenCode Studio, WallpaperMachine WebGL/Retina 2x, and Master-Controller rules/skills.",
   "version": "1.0.9",
   "logo": "assets/logo.svg"
 }

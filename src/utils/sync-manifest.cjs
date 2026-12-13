@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DEFAULT_SYNC_SUBDIRS = Object.freeze(['assets', 'src', 'vendor', 'sidecars']);
+const DEFAULT_SYNC_SUBDIRS = Object.freeze(['assets', 'src', 'vendor', 'sidecars', 'rules', 'skills', 'opencode-config']);
 const EXCLUDED_SYNC_PREFIXES = Object.freeze(['assets/screenshots']);
 const EXCLUDED_SYNC_NAMES = new Set(['.ds_store', '__pycache__', '.daemon.pid', '.watch.pid', '.watch.lock']);
 const SYNC_SRC_ALLOWED_EXTS = Object.freeze(['.cjs', '.mjs', '.js', '.json']);
@@ -48,6 +48,7 @@ function shouldExcludeSyncRelPath(relPath) {
     if (!seg) continue;
     if (EXCLUDED_SYNC_NAMES.has(seg)) return true;
     if (seg.endsWith('.log') || seg.endsWith('.tmp') || /\.tmp\.[a-z0-9._-]+$/i.test(seg)) return true;
+    if (NON_RUNTIME_SRC_NAME_RE.test(seg)) return true;
     if (seg.startsWith('.staging-') || seg.startsWith('.rollback-')) return true;
   }
   return false;

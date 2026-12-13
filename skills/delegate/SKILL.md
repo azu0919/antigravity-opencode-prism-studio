@@ -24,7 +24,7 @@ Detailed procedure for dispatching coding work to OpenCode (automatically via `o
 
 - Combine the live per-conversation switch check with `git status --short` in one shell call (avoid burning a standalone turn):
   ```bash
-  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/opencode-master/scripts/opencode-state.mjs" enabled && git status --short
+  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-state.mjs" enabled && git status --short
   ```
 - If `off` (unless `/delegate` was explicitly invoked), edit directly in Antigravity.
 - If unrelated uncommitted changes overlap the task, ask before proceeding. Otherwise branch first (`git checkout -b delegate/<slug>`) or use `git worktree`.
@@ -35,14 +35,14 @@ Detailed procedure for dispatching coding work to OpenCode (automatically via `o
 - Read this conversation's selected model dynamically via `opencode-state.mjs model` (defaults to **`google-ai-plan/gemini-4-neon#xhigh`**). Never downgrade unless requested.
 - **Parallel fan-out (2+ independent repos/modules, OR large backend + frontend split with disjoint file scopes)**: Write per-job briefs (define the shared RPC/API contract explicitly so both workers code against the same schema) + `/tmp/delegate-batch-<slug>.json` (`{ "task", "concurrency": 3, "jobs": [{ "name", "cwd", "brief", "tier": "high", "worktree": false }] }`) and run:
   ```bash
-  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/opencode-master/scripts/opencode-parallel.mjs" --manifest /tmp/delegate-batch-<slug>.json [--idle-timeout-sec 240]
+  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-parallel.mjs" --manifest /tmp/delegate-batch-<slug>.json [--idle-timeout-sec 240]
   ```
   - Optional per-job `"tier"`: `"high"` (routine docs/tests/UI), `"fast"` (`#medium`), or `"xhigh"` (default for complex/core tasks; explicit `"model"` overrides `"tier"`).
   - Idle timeout (`--idle-timeout-sec`, default `240`s) resets on every stdout/stderr chunk so active workers aren't prematurely cut off at 600s (safety ceiling `--max-wall-sec`, default `1800`s).
 - **Single job** (`NotificationTimeoutSeconds: 180`+, reusing warm `opencode service`, tagging `--title` with `$TAG`):
   ```bash
   export AGY_CONVERSATION_ID="<your Conversation ID>"
-  STATE_JS="$HOME/.gemini/config/plugins/opencode-master/scripts/opencode-state.mjs"
+  STATE_JS="$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-state.mjs"
   [ "$(node "$STATE_JS" enabled)" = "off" ] && { echo "OPENCODE_DISABLED"; exit 0; }
   MODEL=$(node "$STATE_JS" model)
   TAG=$(node "$STATE_JS" tag)

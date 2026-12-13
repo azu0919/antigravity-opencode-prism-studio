@@ -1600,6 +1600,50 @@
       }
     }
 
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var VOID_TAGS = { area: 1, base: 1, br: 1, col: 1, embed: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, param: 1, source: 1, track: 1, wbr: 1 };
+    var HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+
+    function decodeEntities(str) {
+      return str.indexOf('&') === -1 ? str : str.replace(/&(amp|lt|gt|quot|#39);/g, function (m, k) { return HTML_ENTITIES[k] || m; });
+    }
+
+    function mountMarkup(target, markup) {
+      var frag = doc.createDocumentFragment();
+      var stack = [{ node: frag, svg: false }];
+      var tokenRe = /<(\/?)([A-Za-z][A-Za-z0-9:-]*)((?:\s+[^<>]*?)?)(\/?)>|([^<]+)/g;
+      var attrRe = /([A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+      var m;
+      while ((m = tokenRe.exec(markup)) !== null) {
+        var cur = stack[stack.length - 1];
+        if (m[5] !== undefined) {
+          cur.node.appendChild(doc.createTextNode(decodeEntities(m[5])));
+          continue;
+        }
+        var tag = m[2];
+        if (m[1] === '/') {
+          if (stack.length > 1) stack.pop();
+          continue;
+        }
+        var isSvg = tag === 'svg' || cur.svg;
+        var el = isSvg ? doc.createElementNS(SVG_NS, tag) : doc.createElement(tag);
+        if (m[3]) {
+          attrRe.lastIndex = 0;
+          var am;
+          while ((am = attrRe.exec(m[3])) !== null) {
+            var val = am[2] !== undefined ? am[2] : (am[3] !== undefined ? am[3] : (am[4] !== undefined ? am[4] : ''));
+            el.setAttribute(am[1], decodeEntities(val));
+          }
+        }
+        cur.node.appendChild(el);
+        if (m[4] !== '/' && (isSvg || !VOID_TAGS[tag.toLowerCase()])) {
+          stack.push({ node: el, svg: isSvg && tag !== 'foreignObject' });
+        }
+      }
+      target.textContent = '';
+      target.appendChild(frag);
+    }
+
     function mountDom() {
       var prevCss = doc.getElementById(STYLE_ID);
       if (prevCss) prevCss.remove();
@@ -1613,7 +1657,7 @@
       rootEl = doc.createElement('div');
       rootEl.id = ROOT_ID;
       rootEl.setAttribute('data-ag-prism-oc-studio', '1');
-      rootEl.innerHTML = WIDGET_HTML;
+      mountMarkup(rootEl, WIDGET_HTML);
       if (doc.hidden) rootEl.setAttribute('data-paused', '1');
       (doc.body || doc.documentElement).appendChild(rootEl);
 
@@ -1622,7 +1666,7 @@
       streamEl = doc.createElement('div');
       streamEl.id = STREAM_ID;
       streamEl.setAttribute('data-ag-prism-oc-stream', '1');
-      streamEl.innerHTML = STREAM_HTML;
+      mountMarkup(streamEl, STREAM_HTML);
       if (doc.hidden) streamEl.setAttribute('data-paused', '1');
       (doc.body || doc.documentElement).appendChild(streamEl);
 

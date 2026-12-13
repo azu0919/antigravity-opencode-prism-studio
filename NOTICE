@@ -1,3 +1,42 @@
+===============================================================================
+DERIVATIVE WORK NOTICE (GNU GPL v3.0 — Sections 5(a) and 7(b)-(e))
+===============================================================================
+
+Project:       Antigravity OpenCode Prism Studio
+Repository:    https://github.com/azu0919/antigravity-opencode-prism-studio
+Derived From:  RMvdesi/obsidian-prism v1.0.9 (https://github.com/RMvdesi/obsidian-prism)
+Upstream Lic.: GNU General Public License v3.0 (GPL-3.0-only)
+Modified Date: 2026-12-13
+
+Summary of Modifications Made in This Derivative Work:
+  1. Unified single-plugin packaging as "antigravity-opencode-prism-studio"
+     (no separate Obsidian Prism installation required), with an idempotent
+     installer (scripts/install-studio.mjs) and environment diagnostics
+     (scripts/doctor.mjs).
+  2. Natively bundled Ch27 OpenCode Studio: dual-robot UI, live thinking &
+     coding stream with Chinese translation, and mid-run steer/stop controls.
+  3. WallpaperMachine Scheme 2 integration: sandboxed WebGL CORS and
+     Retina 2x DPR shim, partial browser-hole clipping, and scene preview
+     fallback.
+  4. Bundled OpenCode master-controller rules, skills, and parallel worker
+     dispatcher (rules/AGENTS.md, skills/delegate/SKILL.md,
+     scripts/opencode-state.mjs, scripts/opencode-parallel.mjs).
+
+License & Attribution:
+  - This derivative work as a whole is licensed under the GNU General Public
+    License v3.0 (GPL-3.0-only); see ./LICENSE for the complete license text.
+  - All original copyright notices, upstream attribution in this NOTICE file,
+    and ./THIRD_PARTY_NOTICES.md are preserved intact.
+
+Independence & Non-Endorsement:
+  - Antigravity OpenCode Prism Studio is an independent community derivative
+    project. It is NOT affiliated with, maintained by, or endorsed by RMvdesi
+    or Google LLC.
+
+===============================================================================
+ORIGINAL UPSTREAM NOTICE (PRESERVED VERBATIM BELOW)
+===============================================================================
+
 Obsidian Prism (黑曜棱镜) — Optical UI, Motion & Thought Suite for Antigravity
 Copyright (C) 2026 RMvdesi (https://github.com/RMvdesi/obsidian-prism)
 

@@ -76,6 +76,8 @@ const BASE_SYNC_ROOT_FILES = Object.freeze([
   'style.css',
   'tools/install-plugin.cjs',
   'workbench/app.js',
+  'scripts/opencode-state.mjs',
+  'scripts/opencode-parallel.mjs',
   ...DEFERRED_ROOT_MODULES,
   ...RUNTIME_PARTS.filter((p) => !p.includes('/')),
 ]);

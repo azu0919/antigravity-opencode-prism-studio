@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Version SSOT check
+        run: npm run version:check
+
+      - name: Studio unit tests
+        run: >-
+          node --test
+          src/daemon/opencode-studio-rpc.test.mjs
+          vendor/wallpaper/wallpaper-machine-scheme2.test.mjs
+          scripts/opencode-parallel.test.mjs
+          scripts/install-studio.test.mjs
+
+      - name: Architecture, security & hygiene gates
+        run: node --test test/gates/*.test.mjs

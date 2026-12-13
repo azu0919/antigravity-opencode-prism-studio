@@ -1,17 +1,17 @@
 {
-  "name": "obsidian-prism",
+  "name": "antigravity-opencode-prism-studio",
   "version": "1.0.9",
-  "description": "Obsidian Prism (黑曜棱镜) — Optical UI & Motion Suite for Antigravity. Unified 4-tier spring choreography, daylight crystal themes, 512K telemetry vial, reasoning effort slider, and dual-mode thought translator.",
+  "description": "Antigravity OpenCode Prism Studio — Obsidian Prism Optical UI & Motion Suite, Ch27 OpenCode Studio, WallpaperMachine WebGL/Retina 2x, and Master-Controller rules/skills.",
   "license": "GPL-3.0-only",
   "author": "RMvdesi",
   "private": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RMvdesi/obsidian-prism.git"
+    "url": "git+https://github.com/azu0919/antigravity-opencode-prism-studio.git"
   },
-  "homepage": "https://github.com/RMvdesi/obsidian-prism#readme",
+  "homepage": "https://github.com/azu0919/antigravity-opencode-prism-studio#readme",
   "bugs": {
-    "url": "https://github.com/RMvdesi/obsidian-prism/issues"
+    "url": "https://github.com/azu0919/antigravity-opencode-prism-studio/issues"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -37,6 +37,10 @@
     "daemon": "node sidecars/daemon/main.mjs",
     "remove": "node remove.js",
     "install:plugin": "node tools/install-plugin.cjs --install",
+    "install-studio": "node scripts/install-studio.mjs --reload-prism",
+    "install:dry-run": "node scripts/install-studio.mjs --dry-run",
+    "doctor": "node scripts/doctor.mjs",
+    "test:studio": "node --test src/daemon/opencode-studio-rpc.test.mjs vendor/wallpaper/wallpaper-machine-scheme2.test.mjs scripts/opencode-parallel.test.mjs scripts/install-studio.test.mjs",
     "archive:conversations": "node sidecars/daemon/conversation-archive.mjs",
     "build:installer": "node scripts/build-installer.mjs --out dist/obsidian-prism-installer.exe",
     "build:macos": "node scripts/build-macos.mjs",

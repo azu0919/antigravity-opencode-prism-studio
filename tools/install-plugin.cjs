@@ -56,7 +56,7 @@ function pathsEqual(a, b, platform = process.platform) {
 }
 
 function getDefaultPluginTargetDir() {
-  return path.join(os.homedir(), ".gemini", "config", "plugins", "obsidian-prism");
+  return path.join(os.homedir(), ".gemini", "config", "plugins", "antigravity-opencode-prism-studio");
 }
 
 function getLegacyTempPluginDir(targetDir = getDefaultPluginTargetDir(), platform = process.platform) {
@@ -410,11 +410,14 @@ function syncHostPluginRegistry(configDir, enable) {
         }
       }
       hostObj.plugins = hostObj.plugins && typeof hostObj.plugins === "object" && !Array.isArray(hostObj.plugins) ? hostObj.plugins : {};
-      const prevEntry = hostObj.plugins["obsidian-prism"];
-      hostObj.plugins["obsidian-prism"] =
+      const prevEntry = hostObj.plugins["antigravity-opencode-prism-studio"] || hostObj.plugins["obsidian-prism"];
+      hostObj.plugins["antigravity-opencode-prism-studio"] =
         prevEntry && typeof prevEntry === "object" && !Array.isArray(prevEntry)
           ? { ...prevEntry, enabled: true }
           : { enabled: true };
+      if (hostObj.plugins["obsidian-prism"]) {
+        delete hostObj.plugins["obsidian-prism"];
+      }
       if (hostObj.plugins["antigravity-prism"]) {
         delete hostObj.plugins["antigravity-prism"];
       }
@@ -432,12 +435,13 @@ function syncHostPluginRegistry(configDir, enable) {
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           let changed = false;
           if (parsed.plugins && typeof parsed.plugins === "object") {
+            if ("antigravity-opencode-prism-studio" in parsed.plugins) { delete parsed.plugins["antigravity-opencode-prism-studio"]; changed = true; }
             if ("obsidian-prism" in parsed.plugins) { delete parsed.plugins["obsidian-prism"]; changed = true; }
             if ("antigravity-prism" in parsed.plugins) { delete parsed.plugins["antigravity-prism"]; changed = true; }
           }
-          if (parsed.sidecars && typeof parsed.sidecars === "object" && "obsidian-prism/daemon" in parsed.sidecars) {
-            delete parsed.sidecars["obsidian-prism/daemon"];
-            changed = true;
+          if (parsed.sidecars && typeof parsed.sidecars === "object") {
+            if ("antigravity-opencode-prism-studio/daemon" in parsed.sidecars) { delete parsed.sidecars["antigravity-opencode-prism-studio/daemon"]; changed = true; }
+            if ("obsidian-prism/daemon" in parsed.sidecars) { delete parsed.sidecars["obsidian-prism/daemon"]; changed = true; }
           }
           if (changed) {
             atomicWriteFileSync(hostConfigPath, JSON.stringify(parsed, null, 2) + "\n", {
@@ -1281,7 +1285,7 @@ function removeLinuxLosslessLauncher(opts = {}) {
   };
 }
 
-const DIRS_TO_SYNC = ["assets", "src", "vendor", "sidecars"];
+const DIRS_TO_SYNC = ["assets", "src", "vendor", "sidecars", "rules", "skills", "opencode-config"];
 
 function copyDirRecursiveSync(srcDir, dstDir, relPrefix = "", prot = im.PROTECTED_USER_PATHS, opts = null) {
   const st = assertNotSymbolicLink(srcDir, "source directory");
