@@ -32,6 +32,9 @@ const OPENCODE_STUDIO_CLEANUP_SNIPPET = `
       try { ((typeof window !== 'undefined' && window.__agPrismOpenCodeStudio) || globalThis.__agPrismOpenCodeStudio)?.destroy?.(); } catch {}
       try { ((typeof window !== 'undefined' && window.__agPrismOpenCodeStudioBridge) || globalThis.__agPrismOpenCodeStudioBridge)?.dispose?.(); } catch {}
       try { document.getElementById?.('ag-prism-oc-studio')?.remove?.(); } catch {}
+      try { document.getElementById?.('ag-prism-oc-topbar')?.remove?.(); } catch {}
+      try { document.getElementById?.('ag-prism-oc-popover')?.remove?.(); } catch {}
+      try { document.getElementById?.('ag-prism-oc-stream')?.remove?.(); } catch {}
       try { document.getElementById?.('ag-prism-opencode-studio-css')?.remove?.(); } catch {}
       for (const k of [
         '__agPrismOpenCodeStudio',
