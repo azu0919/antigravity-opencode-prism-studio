@@ -271,9 +271,15 @@ export function isPluginEnabledInHostConfig(customConfigPath = null) {
       return cached.enabled;
     }
     const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8').replace(/^\uFEFF/, ''));
+    const selfPluginId = path.basename(DEFAULT_ROOT_DIR) || 'antigravity-opencode-prism-studio';
+    const selfEntry = raw?.plugins?.[selfPluginId];
     let enabled = true;
-    if (raw?.plugins?.['obsidian-prism']?.enabled === false) enabled = false;
-    else if (raw?.plugins?.['antigravity-prism']?.enabled === false && !raw?.plugins?.['obsidian-prism']) enabled = false;
+    if (selfEntry && (selfEntry.enabled === false || selfEntry.disabled === true)) {
+      enabled = false;
+    } else if (!selfEntry && selfPluginId === 'obsidian-prism') {
+      if (raw?.plugins?.['obsidian-prism']?.enabled === false) enabled = false;
+      else if (raw?.plugins?.['antigravity-prism']?.enabled === false) enabled = false;
+    }
     _setBoundedFileCache(_hostCfgEnabledCache, key, { sig, enabled });
     return enabled;
   } catch {

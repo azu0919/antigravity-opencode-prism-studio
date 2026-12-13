@@ -308,7 +308,7 @@ function buildProbeRequest(profile) {
 export class LlmProfilesService {
   constructor(opts = {}) {
     const homeDir = opts.homeDir || os.homedir();
-    const defaultDir = path.join(homeDir, '.gemini', 'config', 'plugins', 'obsidian-prism');
+    const defaultDir = path.join(homeDir, '.gemini', 'config', 'plugins', 'antigravity-opencode-prism-studio');
     this.configDir = opts.configDir
       ? path.resolve(opts.configDir)
       : opts.filePath

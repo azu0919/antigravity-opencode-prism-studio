@@ -130,7 +130,7 @@ export function isObsidianPrismDaemonCommandLine(commandLine) {
   const cmd = String(commandLine || '').replace(/\\/g, '/').trim().toLowerCase();
   if (!cmd) return false;
   if (/--type=/.test(cmd)) return false;
-  const hasPrismBrand = /(?:obsidian-prism|antigravity-prism|agy-claude-style)/.test(cmd);
+  const hasPrismBrand = /(?:antigravity-opencode-prism-studio|obsidian-prism|antigravity-prism|agy-claude-style)/.test(cmd);
   const hasDaemonScript = /(?:sidecars\/daemon\/main\.mjs|\/daemon\/main\.mjs|\/watch\.js)\b/.test(cmd);
   if (hasPrismBrand && hasDaemonScript) return true;
   const hasRelativeMain = /(?:^|[\s"'=])main\.mjs(?:$|[\s"'])/.test(cmd);
