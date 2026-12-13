@@ -66,16 +66,17 @@ Inspect the report:
 - **`opencode-auth` warning**: ask the user to run `opencode auth login` interactively in their own terminal to connect Google AI Ultra.
 - **`legacy-plugin-conflicts` warning**: list the detected legacy directories (`obsidian-prism` and/or `opencode-master`) and instruct the user to disable/remove them in **Antigravity Customizations** (do not delete automatically).
 - **`plugin-agy-fast` warning (optional)**: let the user know installing the `agy-fast` plugin enables fast batch edits/search via MCP; once installed, re-run `npm run install-studio` to mount it automatically.
+- **`wallpaper-machine-library` info/warning (macOS only, optional)**: WallpaperMachine desktop auto-follow and sandboxed HTML5/WebGL live wallpapers are **macOS-only** and require installing **WallpaperMachine** first (library path: `~/Library/Application Support/WallpaperMachine/Library`). Skip on Windows/Linux — local image/video wallpapers still work out of the box.
 
 ### Step 6 — Final Handoff to User
 
 Summarize concisely:
 1. Unified plugin installed at `~/.gemini/config/plugins/antigravity-opencode-prism-studio`.
 2. `npm run doctor` summary counts (`ok` / `warn` / `fail` / `info`).
-3. Any manual follow-up required (e.g., `opencode auth login`, disabling legacy plugins in Antigravity Customizations, and restarting/reloading Antigravity).
+3. Any manual follow-up required (e.g., `opencode auth login`, disabling legacy plugins in Antigravity Customizations, optional macOS WallpaperMachine setup for HTML5/WebGL live wallpapers, and restarting/reloading Antigravity).
 
 ---
 
 ## License Notice
 
-This project is a **GPL-3.0-only** derivative of `RMvdesi/obsidian-prism v1.0.9`. See [`./LICENSE`](./LICENSE), [`./NOTICE`](./NOTICE), and [`./THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
+This project is a **GPL-3.0-only** derivative of `RMvdesi/obsidian-prism v1.0.9`. See [`LICENSE`](../LICENSE), [`NOTICE`](../NOTICE), and [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

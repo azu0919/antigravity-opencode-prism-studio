@@ -43,22 +43,56 @@
 
 ---
 
-## 2. Visual Showcase
+## 2. Full Feature & Visual Showcase
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./docs/assets/control-popover.png" alt="OpenCode Studio Control Popover and Live Stream" width="100%" />
-      <br />
-      <sub><strong>Control Popover & Live Stream</strong>: dual-robot telemetry, translated thinking stream, mid-run steer/stop</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/assets/architecture-wallpaper.png" alt="WallpaperMachine Scheme 2 and Unified Architecture" width="100%" />
-      <br />
-      <sub><strong>WallpaperMachine Scheme 2</strong>: WebGL CORS/Retina 2x shim, partial browser-hole clipping, scene preview fallback</sub>
-    </td>
-  </tr>
-</table>
+### 1. Dual-Tab Control Center & 4-State Dual-Robot Choreography (Ch27)
+
+<div align="center">
+  <img src="./docs/assets/control-popover.png" alt="Dual-Tab Control Center and 4-State Robot Choreography" width="960" />
+</div>
+
+- **Strict per-session isolation**: Independent `ON/OFF` toggle, model/effort preset, robot choreography, and live SQLite task feed for every Antigravity conversation.
+- **4-state choreography**: `Idle` standby → `AGY` planning & review → `Handoff` energy beam dispatch → `Collab` parallel co-execution.
+
+### 2. Live Thinking & Coding Stream + Chinese Translation + Mid-Run Steer
+
+<div align="center">
+  <img src="./docs/assets/live-stream-card.png" alt="OpenCode Live Thinking and Coding Stream Card with Translation and Steer" width="960" />
+</div>
+
+- **Real-time visibility**: Click the OpenCode robot to toggle the floating live card; prioritizes translating the newest 3 reasoning blocks with caching and automatic secret redaction.
+- **Mid-run steer & safe stop**: Send a corrective instruction directly from the live card to safely stop the worker and resume the exact OpenCode session with updated constraints.
+
+### 3. macOS WallpaperMachine Live Wallpaper Engine & Partial Browser-Hole Clipping
+
+> [!IMPORTANT]
+> **macOS-only prerequisite**: **WallpaperMachine desktop auto-follow** and **sandboxed HTML5 / WebGL / Spine / Live2D web wallpapers** require **macOS** with **WallpaperMachine** installed and wallpapers imported into `~/Library/Application Support/WallpaperMachine/Library`.
+> Windows users can still use local image/video wallpapers and Prism's native Steam video/scene capabilities.
+
+<div align="center">
+  <img src="./docs/assets/wallpaper-showcase.png" alt="macOS WallpaperMachine Sandboxed WebGL Wallpaper and Partial Browser-Hole Clipping" width="960" />
+</div>
+
+| Wallpaper Type | Platform | Highlights |
+| :--- | :--- | :--- |
+| **WebGL / Spine / Live2D Web** | **macOS only** (requires WallpaperMachine) | `127.0.0.1` path-jailed loopback + zero-egress `<iframe sandbox="allow-scripts">`; auto `crossOrigin="anonymous"` texture shim; **Retina 2x auto-DPR** sharpening without double-scaling DPR-aware canvases. |
+| **MP4 / WebM Video** | macOS / Windows | Hardware-accelerated playback, auto-mute, soft rAF blur pause (keeps last frame), VRAM unload after 30s hidden. |
+| **Workshop Scene** | Windows native / **macOS preview fallback** | Automatically falls back to high-res `preview.jpg/.gif` on macOS when Windows-only Scene DLC is unavailable. |
+| **Auto-Follow & Partial Clip** | **macOS** (follow) / Cross-platform (clip) | Syncs desktop wallpaper via `status.json`; manual gallery selection auto-pauses follow; right-side Antigravity browser pane uses `clip-path` so left sidebar + chat keep live wallpaper while the browser stays 100% clear. |
+
+### 4. Built-In Obsidian Prism Optical Suite (No Separate Install Required)
+
+<div align="center">
+  <img src="./docs/assets/prism-optics-suite.png" alt="Obsidian Prism Built-In Optical Themes, Pixel Mascots, Translation, and Telemetry Vial" width="960" />
+</div>
+
+- Ships natively with **Obsidian Night / Daylight Porcelain themes**, **composer pixel mascots** (respecting Ch27 `leftReserveWidth`), **Zero-ASAR host localization & thought translation**, and the **512K context telemetry vial + reasoning effort slider**.
+
+### 5. Unified Single-Plugin Architecture & Sandbox Security
+
+<div align="center">
+  <img src="./docs/assets/architecture-wallpaper.png" alt="Unified Single-Plugin Architecture and macOS Sandbox Security" width="960" />
+</div>
 
 ---
 

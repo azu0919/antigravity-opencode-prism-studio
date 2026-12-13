@@ -43,22 +43,56 @@
 
 ---
 
-## 二、界面预览
+## 二、全模块界面与功能展示
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./docs/assets/control-popover.png" alt="OpenCode Studio 控制浮层与实时思考流" width="100%" />
-      <br />
-      <sub><strong>控制浮层 & 实时思考/编码流</strong>：双机器人状态、中文翻译思考流、运行中 Steer/Stop</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/assets/architecture-wallpaper.png" alt="WallpaperMachine Scheme 2 与一体化架构" width="100%" />
-      <br />
-      <sub><strong>WallpaperMachine Scheme 2 & 架构</strong>：WebGL CORS/Retina 2x 垫片、局部开孔与场景预览兜底</sub>
-    </td>
-  </tr>
-</table>
+### 1. 双标签控制台 & 4 态双机器人动画（Ch27 OpenCode Studio）
+
+<div align="center">
+  <img src="./docs/assets/control-popover.png" alt="双标签控制台与 4 态双机器人动画" width="960" />
+</div>
+
+- **按会话独立隔离**：每个对话拥有独立的 OpenCode 开关（`ON/OFF`）、模型与推理强度选择、双机器人动画与任务列表。
+- **4 态生动协同**：`Idle` 休眠待命 → `AGY` 反重力规划审查 → `Handoff` 能量束派发 OpenCode 写码 → `Collab` 双机并行协同。
+
+### 2. OpenCode 实时思考/写码实况卡 · 自动中文翻译 · 中途一键纠偏
+
+<div align="center">
+  <img src="./docs/assets/live-stream-card.png" alt="OpenCode 实时思考与写码实况卡、中文翻译与中途纠偏" width="960" />
+</div>
+
+- **实时透视思考与写码过程**：点击 OpenCode 机器人即可秒开/收起实况浮卡，优先翻译最新 3 条英文思考（复用 Prism 内置翻译通道并缓存，不阻塞实时刷新），自动脱敏 API Key / Token。
+- **中途一键纠偏与安全停止**：发现工人偏离预期无需干等，直接在实况卡底栏发送纠偏指令，自动安全终止旧进程并在原 OpenCode 会话原地续跑。
+
+### 3. macOS 动态壁纸引擎（WallpaperMachine）与侧边浏览器局部裁剪
+
+> [!IMPORTANT]
+> **仅 macOS 专属前提**：**WallpaperMachine 桌面自动跟随** 与 **HTML5 / WebGL / Spine / Live2D 网页动态壁纸沙箱渲染** 仅支持 **macOS**，使用前需先在 macOS 安装 **WallpaperMachine** 引擎并导入 Steam Workshop / 本地壁纸（默认库目录：`~/Library/Application Support/WallpaperMachine/Library`）。
+> Windows 用户可直接使用合体插件自带的本地图片 / 视频壁纸以及 Prism 原生 Steam 场景能力。
+
+<div align="center">
+  <img src="./docs/assets/wallpaper-showcase.png" alt="macOS WallpaperMachine 沙箱动态壁纸与侧边浏览器局部裁剪" width="960" />
+</div>
+
+| 壁纸类型 | 支持平台 | 效果与优化说明 |
+| :--- | :--- | :--- |
+| **WebGL / Spine / Live2D 网页壁纸** | **仅 macOS**（需 WallpaperMachine） | `127.0.0.1` 路径隔离 + `sandbox="allow-scripts"` 无外网沙箱；自动注入 `crossOrigin="anonymous"` 解决贴图跨域报错；**Retina 2x 自动 DPR 清晰度增强**（不再模糊，且不对已有 2x 的 Spine Player 4.1 双重缩放）。 |
+| **MP4 / WebM 视频壁纸** | macOS / Windows | 原生硬件解码、自动静音、失焦 rAF 软暂停保末帧、最小化 ≥30s 释放显存。 |
+| **Scene 场景壁纸** | Windows 原生 / **macOS 自动封面回退** | macOS 无 Windows 专有 Scene DLC 时自动回退展示高清 `preview.jpg/.gif` 动态封面，不再报「设置失败」。 |
+| **桌面自动跟随 & 侧边浏览器局部裁剪** | **仅 macOS**（跟随） / 全平台（局部裁剪） | 开启「跟随 WallpaperMachine」可实时同步桌面壁纸；在 Prism 图库手动选图时自动关闭跟随不被覆盖；打开右侧内置浏览器预览面板时通过 `clip-path` 仅裁除右侧浏览器区域，左侧边栏和聊天区继续流畅播放壁纸。 |
+
+### 4. 合体自带 Obsidian Prism 原生光学视觉套件
+
+<div align="center">
+  <img src="./docs/assets/prism-optics-suite.png" alt="Obsidian Prism 原生光学主题、像素桌宠、思维链翻译与 512K 遥测瓶" width="960" />
+</div>
+
+- 无需另装前置插件，直接内置 **黑曜 / 瓷白双光学主题**、**输入框像素桌宠微生态**（自动避让左侧双机器人保留区）、**宿主中文汉化 + 思维链流式翻译**，以及 **512K 上下文遥测瓶 + 推理强度滑块**。
+
+### 5. 全合体单插件架构 & 沙箱安全边界
+
+<div align="center">
+  <img src="./docs/assets/architecture-wallpaper.png" alt="全合体单插件架构与 macOS 沙箱安全边界" width="960" />
+</div>
 
 ---
 
