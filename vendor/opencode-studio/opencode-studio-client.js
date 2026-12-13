@@ -233,7 +233,23 @@
       return CID_RE.test(s) && s !== 'conversation' ? s : '';
     }
 
+    function isHomeDraftSurface(compEl) {
+      try {
+        if (compEl && compEl.isConnected !== false && isFn(compEl.closest)) {
+          if (compEl.closest('[data-testid="conversation-view"]')) return false;
+          if (compEl.closest('.agy-home')) return true;
+        }
+        var hg = doc.querySelector('[data-testid="home-greeting"], .ag-cs-home-panel');
+        if (hg && getVisibleRect(hg)) return true;
+        var liveCv = doc.querySelector('[data-testid="conversation-view"]');
+        if (!liveCv || !getVisibleRect(liveCv)) return true;
+      } catch {}
+      return false;
+    }
+
     function resolveConversationId(compEl) {
+      // Home / New Conversation draft ALWAYS wins over stale card attributes, URL, or sidebar selection.
+      if (isHomeDraftSurface(compEl)) return '';
       var compConnected = compEl && compEl.isConnected !== false;
       if (compConnected && isFn(compEl.getAttribute)) {
         var cardCid = cleanCid(compEl.getAttribute('data-ag-prism-card-cid'));
@@ -255,14 +271,6 @@
           var urlCid = cleanCid(decoded);
           if (urlCid) return urlCid;
         }
-      } catch {}
-      // New Conversation / Home page has no /c/<id> URL and no live conversation-view;
-      // never fall back to stale sidebar selection or prior active cascade id.
-      try {
-        var homeEl = doc.querySelector('.ag-cs-home-panel');
-        if (homeEl && getVisibleRect(homeEl)) return '';
-        var liveCv = doc.querySelector('[data-testid="conversation-view"]');
-        if (!liveCv || !getVisibleRect(liveCv)) return '';
       } catch {}
       try {
         var selRow = doc.querySelector('[data-testid="conversation-row-sidebar"][data-selected="true"]');
@@ -435,26 +443,23 @@
         }
         // Lift above native workspace/project/checkout picker bar immediately above the composer (e.g. New Conversation)
         if (activeCompEl && activeCompEl.isConnected) {
-          var scope = (isFn(activeCompEl.closest) && activeCompEl.closest('[data-testid="agent-input-box"]'))
-            || activeCompEl.parentElement;
-          for (var lvl = 0; lvl < 3 && scope && scope !== doc.body; lvl++) {
+          var scope = (isFn(activeCompEl.closest) && (
+            activeCompEl.closest('.agy-home') ||
+            activeCompEl.closest('[data-tiling-pane]') ||
+            activeCompEl.closest('[data-testid="agent-input-box"]')
+          )) || activeCompEl.parentElement;
+          if (scope && scope !== doc.body) {
             var btns = scope.querySelectorAll('button, [role="button"], [role="combobox"]');
-            var foundBar = false;
             for (var bi = 0; bi < btns.length; bi++) {
               var b = btns[bi];
               if (!b || activeCompEl.contains(b) || (rootEl && rootEl.contains(b)) || (streamEl && streamEl.contains(b))) continue;
               if (isFn(b.closest) && b.closest('.ag-cs-crab, .ag-cs-home-panel, [data-testid="autoscroll-viewport"]')) continue;
               var br = getVisibleRect(b);
-              if (!br || br.height < 16 || br.height > 58 || br.width < 24) continue;
-              if (br.right > cRect.left - 8 && br.left < cRect.right + 8 && br.bottom <= cRect.top + 8 && (cRect.top - br.bottom) <= 56) {
+              if (!br || br.height < 16 || br.height > 64 || br.width < 24) continue;
+              if (br.right > cRect.left - 8 && br.left < cRect.right + 8 && br.bottom <= cRect.top + 18 && (cRect.top - br.bottom) <= 72) {
                 if (br.top - 4 < top) top = br.top - 4;
-                foundBar = true;
               }
             }
-            if (foundBar) break;
-            var stid = scope.getAttribute && scope.getAttribute('data-testid');
-            if (stid === 'conversation-view' || stid === 'autoscroll-viewport') break;
-            scope = scope.parentElement;
           }
         }
       } catch {}

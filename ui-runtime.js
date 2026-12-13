@@ -1238,7 +1238,8 @@ const mascotShouldPeek = cp.awA || pPl?.tko || pPl?.mo || ttZ[2] || pPl?.ops?.so
 const activeInfoForCrab = getLightweightActiveInfo(primaryCard);
 if (primaryCard) {
   setAttrIfChanged(primaryCard, 'data-ag-prism-card-busy', activeInfoForCrab?.r ? '1' : '0');
-  const pCardCid = resolveCascadeId(cl(primaryCard, S_IB)) || lastNotifiedCid || '';
+  const pCardCv = cl(primaryCard, S_CV);
+  const pCardCid = pCardCv ? (ga(pCardCv, K_CID) || resolveCascadeId(cl(primaryCard, S_IB)) || lastNotifiedCid || '') : '';
   setAttrIfChanged(primaryCard, 'data-ag-prism-card-cid', pCardCid);
 }
 queuedCrabAnchor = pPl?.qa || null;
