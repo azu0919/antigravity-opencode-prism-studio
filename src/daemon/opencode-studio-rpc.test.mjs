@@ -2456,3 +2456,43 @@ test('handleOpenCodeStudioBinding handles steer-task, returns status + steered m
   assert.equal(evals[0].sessionId, 'A');
 });
 
+test('strictScope with empty conversationId (New Conversation draft) never leaks active tasks or running state from other chats', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-oc-strict-draft-'));
+  try {
+    const nowTs = 1_750_000_000_000;
+    const fakeDb = path.join(dir, 'opencode.db');
+    fs.writeFileSync(fakeDb, 'db', 'utf8');
+    let pgrepCalls = 0;
+    let sqliteCalls = 0;
+    const svc = createOpenCodeStudioService({
+      stateDir: dir,
+      dbPath: fakeDb,
+      now: () => nowTs,
+      isPidAlive: () => true,
+      execFile: async (bin) => {
+        if (bin === 'pgrep') {
+          pgrepCalls += 1;
+          return { stdout: '99999\n', stderr: '' };
+        }
+        return { stdout: JSON.stringify({ tokens: { input: 5000, output: 1000, cache: { read: 8000, write: 0 } } }), stderr: '' };
+      },
+      sqliteExecFile: async () => {
+        sqliteCalls += 1;
+        return { stdout: '[]', stderr: '' };
+      },
+    });
+    const draft = await svc.getStatus({ conversationId: '', strictScope: true });
+    assert.equal(draft.ok, true);
+    assert.equal(draft.conversationId, '');
+    assert.equal(draft.opencodeRunning, false);
+    assert.equal(draft.tasks.active.length, 0);
+    assert.equal(draft.tasks.queued.length, 0);
+    assert.equal(draft.tasks.recent.length, 0);
+    assert.equal(pgrepCalls, 0);
+    assert.equal(sqliteCalls, 0);
+    assert.equal(draft.quota.totalTokens, 14000);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+

@@ -1482,8 +1482,33 @@ export function createOpenCodeStudioService({
   async function getStatus(opts = {}) {
     const safeCid = sanitizeConversationId(typeof opts === 'string' ? opts : opts?.conversationId);
     const fast = Boolean(isPlainObject(opts) && opts.fast);
+    const isUnassignedDraft = Boolean(isPlainObject(opts) && opts.strictScope && !safeCid);
     const scopeKey = safeCid || '__global__';
     const enabled = readOpenCodeEnabled(stateDir, safeCid);
+    if (isUnassignedDraft) {
+      let rawQuota = quotaCache.value;
+      if (fast && rawQuota) {
+        if (now() - quotaCache.fetchedAt >= QUOTA_IDLE_TTL_MS) void fetchQuota(false).catch(() => {});
+      } else {
+        rawQuota = await fetchQuota(false);
+      }
+      const dbResult = tasksCache.value || { todayTokens: 0 };
+      return {
+        ok: true,
+        conversationId: '',
+        enabled,
+        selectedModel: readOpenCodeModel(stateDir, ''),
+        opencodeRunning: false,
+        stateStatus: '',
+        task: '',
+        model: '',
+        branch: '',
+        startedAt: null,
+        lastError: '',
+        quota: { ...rawQuota, quotaLimited: false },
+        tasks: { active: [], queued: [], recent: [], todayTokens: Number(dbResult?.todayTokens || 0), updatedAt: now() },
+      };
+    }
     const state = readOpenCodeState(stateDir, safeCid);
     const isStateActive = Boolean(state && (state.status === 'running' || state.status === 'collab'));
 
@@ -2419,6 +2444,7 @@ export async function handleOpenCodeStudioBinding(
     ? parsed.payload
     : (isPlainObject(parsed.input) ? parsed.input : {});
   const conversationId = sanitizeConversationId(actionPayload.conversationId);
+  const strictScope = Boolean(actionPayload.strictScope);
   const svc = service || defaultService;
 
   let result;
@@ -2426,7 +2452,7 @@ export async function handleOpenCodeStudioBinding(
   try {
     if (!checkCtx()) return;
     if (action === 'get-status') {
-      result = await svc.getStatus({ conversationId, fast: Boolean(actionPayload.fast) });
+      result = await svc.getStatus({ conversationId, fast: Boolean(actionPayload.fast), strictScope });
     } else if (action === 'set-enabled') {
       const rawEnabled = actionPayload.enabled;
       if (typeof rawEnabled !== 'boolean' && rawEnabled !== 'on' && rawEnabled !== 'off') {
@@ -2435,7 +2461,7 @@ export async function handleOpenCodeStudioBinding(
         const nextEnabled = typeof rawEnabled === 'boolean' ? rawEnabled : rawEnabled === 'on';
         svc.setEnabled(nextEnabled, conversationId);
         broadcastPatch = conversationId ? { conversationId, enabled: nextEnabled } : { enabled: nextEnabled };
-        result = await svc.getStatus({ conversationId });
+        result = await svc.getStatus({ conversationId, strictScope });
       }
     } else if (action === 'set-model') {
       const setRes = svc.setModel(actionPayload, conversationId);
@@ -2445,7 +2471,7 @@ export async function handleOpenCodeStudioBinding(
         broadcastPatch = conversationId
           ? { conversationId, selectedModel: setRes.selectedModel }
           : { selectedModel: setRes.selectedModel };
-        result = await svc.getStatus({ conversationId });
+        result = await svc.getStatus({ conversationId, strictScope });
       }
     } else if (action === 'get-session-stream') {
       if (actionPayload.translate) {

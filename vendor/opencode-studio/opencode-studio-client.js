@@ -256,6 +256,14 @@
           if (urlCid) return urlCid;
         }
       } catch {}
+      // New Conversation / Home page has no /c/<id> URL and no live conversation-view;
+      // never fall back to stale sidebar selection or prior active cascade id.
+      try {
+        var homeEl = doc.querySelector('.ag-cs-home-panel');
+        if (homeEl && getVisibleRect(homeEl)) return '';
+        var liveCv = doc.querySelector('[data-testid="conversation-view"]');
+        if (!liveCv || !getVisibleRect(liveCv)) return '';
+      } catch {}
       try {
         var selRow = doc.querySelector('[data-testid="conversation-row-sidebar"][data-selected="true"]');
         var rowCid = cleanCid(selRow && (selRow.getAttribute('data-cascade-id') || (selRow.dataset && selRow.dataset.cascadeId)));
@@ -1430,7 +1438,7 @@
       pollInFlight = true;
       var myEpoch = reqEpoch;
       var cid = sConvId;
-      callBridge('get-status', { conversationId: cid, fast: fast }).then(function (res) {
+      callBridge('get-status', { conversationId: cid, fast: fast, strictScope: true }).then(function (res) {
         if (myEpoch !== reqEpoch) return;
         pollInFlight = false;
         if (destroyed || !active) return;
@@ -1454,7 +1462,7 @@
       if (nextEffort) sEffort = nextEffort;
       modelInFlight = true;
       render();
-      callBridge('set-model', { modelId: sModelId, effort: sEffort, conversationId: cid }).then(function (res) {
+      callBridge('set-model', { modelId: sModelId, effort: sEffort, conversationId: cid, strictScope: true }).then(function (res) {
         if (myEpoch !== reqEpoch) return;
         modelInFlight = false;
         if (destroyed || !active) return;
@@ -1487,7 +1495,7 @@
       sEnabled = next;
       toggleInFlight = true;
       render();
-      callBridge('set-enabled', { enabled: next, conversationId: cid }).then(function (res) {
+      callBridge('set-enabled', { enabled: next, conversationId: cid, strictScope: true }).then(function (res) {
         if (myEpoch !== reqEpoch) return;
         toggleInFlight = false;
         if (destroyed || !active) return;
