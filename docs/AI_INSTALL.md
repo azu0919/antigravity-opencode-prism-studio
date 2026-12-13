@@ -66,7 +66,27 @@ Inspect the report:
 - **`opencode-auth` warning**: ask the user to run `opencode auth login` interactively in their own terminal to connect Google AI Ultra.
 - **`legacy-plugin-conflicts` warning**: list the detected legacy directories (`obsidian-prism` and/or `opencode-master`) and instruct the user to disable/remove them in **Antigravity Customizations** (do not delete automatically).
 - **`plugin-agy-fast` warning (optional)**: let the user know installing the `agy-fast` plugin enables fast batch edits/search via MCP; once installed, re-run `npm run install-studio` to mount it automatically.
-- **`wallpaper-machine-library` info/warning (macOS only, optional)**: WallpaperMachine desktop auto-follow and sandboxed HTML5/WebGL live wallpapers are **macOS-only** and require installing **WallpaperMachine** first (library path: `~/Library/Application Support/WallpaperMachine/Library`). Skip on Windows/Linux — local image/video wallpapers still work out of the box.
+- **`wallpaper-machine-library` info/warning (macOS only, optional)**: See **Step 5.5** below before skipping or installing.
+
+### Step 5.5 — Optional macOS WallpaperMachine Setup (Ask First, Never Silent-Install)
+
+Only run this step on **macOS (`darwin`)**:
+
+1. Check whether WallpaperMachine is already installed and whether the machine meets its requirements (Apple Silicon `arm64` + macOS 15+):
+   ```bash
+   uname -m && sw_vers -productVersion
+   ls -d "/Applications/WallpaperMachine.app" "$HOME/Applications/WallpaperMachine.app" 2>/dev/null || echo "NOT_INSTALLED"
+   ```
+2. If `WallpaperMachine.app` is **not installed** and the machine is Apple Silicon + macOS 15+:
+   - **Ask the user first** whether they want to enable macOS desktop auto-follow and sandboxed HTML5/WebGL/Spine live wallpapers (do NOT install silently; local image/video wallpapers already work without it).
+   - If the user says **yes**:
+     - If Homebrew is available (`command -v brew || [ -x /opt/homebrew/bin/brew ]`), run:
+       ```bash
+       brew install --cask wallpapermachine
+       ```
+     - If Homebrew is not installed, guide the user to download the latest `.dmg` from official releases (`https://github.com/MMFoundation/WallpaperMachine/releases`) and drag `WallpaperMachine.app` into `/Applications` (or download it only with explicit user confirmation).
+   - After installation, instruct the user to launch **WallpaperMachine** once and import/subscribe their Steam Workshop or local wallpapers into `~/Library/Application Support/WallpaperMachine/Library` (**never** ask for or handle Steam credentials), then re-run `npm run doctor`.
+3. On Windows/Linux or older/Intel macOS: skip this step cleanly and note that local image/video wallpapers work out of the box.
 
 ### Step 6 — Final Handoff to User
 

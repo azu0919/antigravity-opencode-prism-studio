@@ -66,7 +66,7 @@
 ### 3. macOS WallpaperMachine Live Wallpaper Engine & Partial Browser-Hole Clipping
 
 > [!IMPORTANT]
-> **macOS-only prerequisite**: **WallpaperMachine desktop auto-follow** and **sandboxed HTML5 / WebGL / Spine / Live2D web wallpapers** require **macOS** with **WallpaperMachine** installed and wallpapers imported into `~/Library/Application Support/WallpaperMachine/Library`.
+> **macOS-only prerequisite**: **WallpaperMachine desktop auto-follow** and **sandboxed HTML5 / WebGL / Spine / Live2D web wallpapers** require **macOS (Apple Silicon + macOS 15+)** with open-source [**WallpaperMachine**](https://github.com/MMFoundation/WallpaperMachine/releases) installed (`brew install --cask wallpapermachine` — or let your AI assistant ask and install it automatically via [`docs/AI_INSTALL.md`](./docs/AI_INSTALL.md)) and wallpapers imported into `~/Library/Application Support/WallpaperMachine/Library`.
 > Windows users can still use local image/video wallpapers and Prism's native Steam video/scene capabilities.
 
 <div align="center">

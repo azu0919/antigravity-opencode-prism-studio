@@ -66,7 +66,7 @@
 ### 3. macOS 动态壁纸引擎（WallpaperMachine）与侧边浏览器局部裁剪
 
 > [!IMPORTANT]
-> **仅 macOS 专属前提**：**WallpaperMachine 桌面自动跟随** 与 **HTML5 / WebGL / Spine / Live2D 网页动态壁纸沙箱渲染** 仅支持 **macOS**，使用前需先在 macOS 安装 **WallpaperMachine** 引擎并导入 Steam Workshop / 本地壁纸（默认库目录：`~/Library/Application Support/WallpaperMachine/Library`）。
+> **仅 macOS 专属前提**：**WallpaperMachine 桌面自动跟随** 与 **HTML5 / WebGL / Spine / Live2D 网页动态壁纸沙箱渲染** 仅支持 **macOS（Apple Silicon + macOS 15+）**，使用前需先安装开源应用 [**WallpaperMachine**](https://github.com/MMFoundation/WallpaperMachine/releases)（支持 `brew install --cask wallpapermachine` 一键安装，或在交给 AI 按 [`docs/AI_INSTALL.md`](./docs/AI_INSTALL.md) 安装时由 AI 询问同意后自动帮你装好），并导入 Steam Workshop / 本地壁纸至 `~/Library/Application Support/WallpaperMachine/Library`。
 > Windows 用户可直接使用合体插件自带的本地图片 / 视频壁纸以及 Prism 原生 Steam 场景能力。
 
 <div align="center">
