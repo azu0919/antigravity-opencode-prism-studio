@@ -174,7 +174,8 @@ export function createWallpaperService(opts = {}) {
   const isDlcReady = () => sceneDlcEnabled() && weSceneRpc.isSceneDlcInstalled();
   const inCacheDir = (raw) => weSceneRpc.isPathUnderRenderedCache(raw);
   const keepSteamFlags = (s) => (s?.kind === 'steam' ? { ...(s.bakedScene ? { bakedScene: true } : {}), ...(s.scenePendingBake ? { scenePendingBake: true } : {}) } : null);
-  let configMutSeq = 0;
+  // Seed from epoch ms so a daemon restart always beats any cached client lastConfigMutSeq from a prior process.
+  let configMutSeq = Date.now();
   let switchEpoch = 0;
   const writeOrFail = (nextCfg, slot) => {
     try {
