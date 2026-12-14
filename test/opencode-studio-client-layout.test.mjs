@@ -209,3 +209,26 @@ test('Scheme A: approval card & New Conversation home action bar yield rootEl wh
     assert.ok(s2.doc.getElementById('ag-prism-oc-popover').classList.contains('is-open'));
   } finally { rt2.destroy(); }
 });
+
+test('OpenCode Live stream pushes autoscroll-viewport up and cleans up on close/destroy', async () => {
+  const { win, doc, MiniNode, container } = setupScene({ vw: 1280, vh: 800, compRect: [320, 620, 640, 110] });
+  const vp = container.appendChild(new MiniNode('div')).setRect(0, 36, 1280, 584);
+  vp.setAttribute('data-testid', 'autoscroll-viewport');
+  vp.clientHeight = 584; vp.scrollHeight = 1400; vp.scrollTop = 760;
+  const call = async (action) => action === 'get-status'
+    ? { ok: true, enabled: true, opencodeRunning: true, selectedModel: 'gemini-4-neon',
+        tasks: { active: [{ id: 'ses_push1', status: 'running', title: 'Push Test', startedAt: Date.now() - 2000 }], queued: [], recent: [] } }
+    : { ok: true, items: [], session: { active: true, title: 'Push Test' } };
+  const rt = createRuntime({ window: win, document: doc, call });
+  try {
+    const stream = doc.getElementById('ag-prism-oc-stream').setRect(328, 360, 624, 210);
+    await new Promise((r) => setTimeout(r, 10));
+    const availH = Math.max(120, Math.round(360 - 36 - 10));
+    assert.equal(vp.getAttribute('data-ag-oc-stream-vp'), '1');
+    assert.equal(vp.style['--ag-oc-vp-max-h'], availH + 'px');
+    assert.equal(vp.scrollTop, 760 + (584 - availH));
+    stream.querySelector('[data-s="x"]').click();
+    assert.equal(vp.getAttribute('data-ag-oc-stream-vp'), null);
+    assert.equal(vp.style['--ag-oc-vp-max-h'], '');
+  } finally { rt.destroy(); }
+});

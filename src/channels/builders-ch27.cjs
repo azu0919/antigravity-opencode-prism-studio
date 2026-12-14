@@ -36,6 +36,7 @@ const OPENCODE_STUDIO_CLEANUP_SNIPPET = `
       try { document.getElementById?.('ag-prism-oc-popover')?.remove?.(); } catch {}
       try { document.getElementById?.('ag-prism-oc-stream')?.remove?.(); } catch {}
       try { document.getElementById?.('ag-prism-opencode-studio-css')?.remove?.(); } catch {}
+      try { document.querySelectorAll?.('[data-ag-oc-stream-vp="1"]')?.forEach?.((el) => { el.removeAttribute('data-ag-oc-stream-vp'); el.style?.removeProperty?.('--ag-oc-vp-max-h'); }); } catch {}
       for (const k of [
         '__agPrismOpenCodeStudio',
         '__agPrismOpenCodeStudioFactory',
