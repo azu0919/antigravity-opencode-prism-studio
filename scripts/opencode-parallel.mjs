@@ -7,6 +7,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  resolveOpenCodeBinary,
+  needsWindowsShell,
+  killProcessSafe,
+} from '../src/daemon/opencode-platform.mjs';
 
 export const DEFAULT_STATE_DIR = path.join(os.homedir(), '.gemini', 'cache', 'opencode-master');
 export const DEFAULT_MODEL = 'google-ai-plan/gemini-4-neon#xhigh';
@@ -68,16 +73,21 @@ export function readSelectedModel(stateDir = DEFAULT_STATE_DIR, sessionId = '') 
   return DEFAULT_MODEL;
 }
 
-export function resolveOpenCodeBin({ existsSync = fs.existsSync, homedir = os.homedir } = {}) {
-  for (const bin of [
-    path.join(homedir(), '.local', 'bin', 'opencode'),
-    '/opt/homebrew/bin/opencode',
-    '/usr/local/bin/opencode',
-    'opencode',
-  ]) {
-    if (!path.isAbsolute(bin) || existsSync(bin)) return bin;
+export function resolveOpenCodeBin(opts = {}) {
+  return resolveOpenCodeBinary(opts);
+}
+
+function terminateChildProcess(child) {
+  if (!child) return;
+  if (process.platform === 'win32' && Number.isSafeInteger(child.pid) && child.pid > 0) {
+    try {
+      killProcessSafe(child.pid, 'SIGKILL');
+      return;
+    } catch {}
   }
-  return 'opencode';
+  try {
+    child.kill('SIGTERM');
+  } catch {}
 }
 
 export function isAllowedUltraModel(model) {
@@ -150,7 +160,12 @@ export function defaultSpawnRunner({
     let settled = false;
     let idleTimer = null;
 
-    const child = spawn(bin, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    const spawnOpts = { cwd, stdio: ['ignore', 'pipe', 'pipe'] };
+    if (process.platform === 'win32') {
+      spawnOpts.windowsHide = true;
+      spawnOpts.shell = needsWindowsShell(bin);
+    }
+    const child = spawn(bin, args, spawnOpts);
     if (typeof onChild === 'function') onChild(child);
 
     const effectiveMaxWallMs = maxWallMs ?? timeoutMs;
@@ -159,7 +174,7 @@ export function defaultSpawnRunner({
         ? setTimeout(() => {
             if (settled || idleTimedOut) return;
             timedOut = true;
-            try { child.kill('SIGTERM'); } catch {}
+            terminateChildProcess(child);
           }, effectiveMaxWallMs)
         : null;
     if (wallTimer?.unref) wallTimer.unref();
@@ -170,7 +185,7 @@ export function defaultSpawnRunner({
       idleTimer = setTimeout(() => {
         if (settled || timedOut) return;
         idleTimedOut = true;
-        try { child.kill('SIGTERM'); } catch {}
+        terminateChildProcess(child);
       }, idleTimeoutMs);
       if (idleTimer?.unref) idleTimer.unref();
     };
@@ -343,7 +358,7 @@ export async function runBatch(manifest, opts = {}) {
   const onSignal = () => {
     cancelled = true;
     for (const child of activeChildren) {
-      try { child.kill('SIGTERM'); } catch {}
+      terminateChildProcess(child);
     }
   };
   if (opts.registerSignals !== false) {

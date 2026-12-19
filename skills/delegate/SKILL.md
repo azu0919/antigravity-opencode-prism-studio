@@ -14,7 +14,7 @@ Detailed procedure for dispatching coding work to OpenCode (automatically via `o
 ## 1. Pointer-Only Scope & Task Brief
 
 - Locate targets with **one** lightweight `batch_search` (`files_with_matches`/`symbol`) or `quick_outline` — do **not** pre-read full files or paste large code blocks into the brief (let OpenCode read on its own quota via mounted `tools["agy-fast"]`).
-- Write a concise brief to `/tmp/delegate-task-<slug>.md` (keep it out of the repo):
+- Write a concise brief to `<TMP>/delegate-task-<slug>.md` (`/tmp` on macOS/Linux, `$env:TEMP` on Windows; keep it out of the repo):
   1. **Goal**: concrete behavior to implement or fix.
   2. **In scope**: exact `file:line` / symbol pointers to touch.
   3. **Out of scope**: files/APIs not to touch, Ponytail minimalism, no unrequested refactors or new dependencies.
@@ -24,36 +24,40 @@ Detailed procedure for dispatching coding work to OpenCode (automatically via `o
 
 - Combine the live per-conversation switch check with `git status --short` in one shell call (avoid burning a standalone turn):
   ```bash
-  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-state.mjs" enabled && git status --short
+  node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-state.mjs" --session "<your Conversation ID>" enabled && git status --short
   ```
+- **Windows PowerShell note**:
+  - Use `$env:USERPROFILE` instead of `$HOME`, `$env:TEMP` instead of `/tmp`, and `$PID` instead of `$$`.
+  - Always pass `node ... --session "<your Conversation ID>"` directly — never emit bash `export VAR=...` or inline `VAR=... cmd` prefixes in PowerShell.
+  - Example: `node "$env:USERPROFILE\.gemini\config\plugins\antigravity-opencode-prism-studio\scripts\opencode-state.mjs" --session "<your Conversation ID>" enabled`
 - If `off` (unless `/delegate` was explicitly invoked), edit directly in Antigravity.
 - If unrelated uncommitted changes overlap the task, ask before proceeding. Otherwise branch first (`git checkout -b delegate/<slug>`) or use `git worktree`.
 
 ## 3. Dispatch to OpenCode
 
-- Verify `which opencode` and `opencode auth list` if unsure; if unauthenticated, ask the user to run `opencode auth login` (official **Google AI Ultra**).
-- Read this conversation's selected model dynamically via `opencode-state.mjs model` (defaults to **`google-ai-plan/gemini-4-neon#xhigh`**). Never downgrade unless requested.
-- **Parallel fan-out (2+ independent repos/modules, OR large backend + frontend split with disjoint file scopes)**: Write per-job briefs (define the shared RPC/API contract explicitly so both workers code against the same schema) + `/tmp/delegate-batch-<slug>.json` (`{ "task", "concurrency": 3, "jobs": [{ "name", "cwd", "brief", "tier": "high", "worktree": false }] }`) and run:
+- Verify `which opencode` (or `Get-Command opencode` on Windows) and `opencode auth list` if unsure; if unauthenticated, ask the user to run `opencode auth login` (official **Google AI Ultra**).
+- Read this conversation's selected model dynamically via `opencode-state.mjs --session "<your Conversation ID>" model` (defaults to **`google-ai-plan/gemini-4-neon#xhigh`**). Never downgrade unless requested.
+- **Parallel fan-out (2+ independent repos/modules, OR large backend + frontend split with disjoint file scopes)**: Write per-job briefs (define the shared RPC/API contract explicitly so both workers code against the same schema) + `<TMP>/delegate-batch-<slug>.json` (`{ "task", "concurrency": 3, "jobs": [{ "name", "cwd", "brief", "tier": "high", "worktree": false }] }`) and run:
   ```bash
-  AGY_CONVERSATION_ID="<your Conversation ID>" node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-parallel.mjs" --manifest /tmp/delegate-batch-<slug>.json [--idle-timeout-sec 240]
+  node "$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-parallel.mjs" --session "<your Conversation ID>" --manifest "/tmp/delegate-batch-<slug>.json" [--idle-timeout-sec 240]
   ```
   - Optional per-job `"tier"`: `"high"` (routine docs/tests/UI), `"fast"` (`#medium`), or `"xhigh"` (default for complex/core tasks; explicit `"model"` overrides `"tier"`).
   - Idle timeout (`--idle-timeout-sec`, default `240`s) resets on every stdout/stderr chunk so active workers aren't prematurely cut off at 600s (safety ceiling `--max-wall-sec`, default `1800`s).
 - **Single job** (`NotificationTimeoutSeconds: 180`+, reusing warm `opencode service`, tagging `--title` with `$TAG`):
   ```bash
-  export AGY_CONVERSATION_ID="<your Conversation ID>"
+  CID="<your Conversation ID>"
   STATE_JS="$HOME/.gemini/config/plugins/antigravity-opencode-prism-studio/scripts/opencode-state.mjs"
-  [ "$(node "$STATE_JS" enabled)" = "off" ] && { echo "OPENCODE_DISABLED"; exit 0; }
-  MODEL=$(node "$STATE_JS" model)
-  TAG=$(node "$STATE_JS" tag)
-  node "$STATE_JS" start "<short task>" "$MODEL" "<branch>" $$
+  [ "$(node "$STATE_JS" --session "$CID" enabled)" = "off" ] && { echo "OPENCODE_DISABLED"; exit 0; }
+  MODEL=$(node "$STATE_JS" --session "$CID" model)
+  TAG=$(node "$STATE_JS" --session "$CID" tag)
+  node "$STATE_JS" --session "$CID" start "<short task>" "$MODEL" "<branch>" $$
   opencode run --auto -m "$MODEL" --title "<short task> $TAG" \
     --file /tmp/delegate-task-<slug>.md \
     "Implement the attached task brief strictly within scope. Use execute + tools['agy-fast'] to read target lines, batch edits, and run the verification commands."
-  RC=$?; node "$STATE_JS" done $([ $RC -eq 0 ] && echo "" || echo "exit_$RC"); exit $RC
+  RC=$?; node "$STATE_JS" --session "$CID" done $([ $RC -eq 0 ] && echo "" || echo "exit_$RC"); exit $RC
   ```
-  (On HTTP `429` / quota exhaustion, run `node "$STATE_JS" done quota_429`.)
-- **Review follow-up fixes** (same repo directory, wrapping with `node "$STATE_JS" collab ...` / `node "$STATE_JS" done`):
+  (On HTTP `429` / quota exhaustion, run `node "$STATE_JS" --session "$CID" done quota_429`.)
+- **Review follow-up fixes** (same repo directory, wrapping with `node "$STATE_JS" --session "$CID" collab ...` / `node "$STATE_JS" --session "$CID" done`):
   ```bash
   opencode run --auto -m "$MODEL" -c "<numbered concrete fixes>"
   ```
@@ -68,6 +72,6 @@ Detailed procedure for dispatching coding work to OpenCode (automatically via `o
 
 ## 5. Hand Back
 
-- Remove `/tmp/delegate-task-<slug>.md`.
+- Remove `<TMP>/delegate-task-<slug>.md`.
 - Never auto-merge into main or push without user approval.
 - Report concisely: branch name, `git diff --stat`, check results, review verdict, and next action.

@@ -9,6 +9,15 @@ import {
   OPENCODE_STUDIO_ALLOWED_ACTIONS,
 } from './constants.mjs';
 import { formatJsonArgForEval, serializeJsonForEval } from './fs-atomic.mjs';
+import {
+  resolveOpenCodeDbPath,
+  resolveOpenCodeBinary as resolveOpenCodeBinPlatform,
+  needsWindowsShell,
+  querySqliteWithNodeBuiltin,
+  isOpenCodeProcessRunning,
+  readProcessCommandLine,
+  killProcessSafe,
+} from './opencode-platform.mjs';
 
 export const DEFAULT_STATE_DIR = path.join(os.homedir(), '.gemini', 'cache', 'opencode-master');
 export const DEFAULT_MODEL_ID = 'gemini-4-neon';
@@ -106,23 +115,11 @@ export function defaultIsPidAlive(pid) {
 }
 
 export function defaultKillPid(pid, signal = 'SIGTERM') {
-  process.kill(pid, signal);
+  return killProcessSafe(pid, signal);
 }
 
-export function resolveOpenCodeBinary({ existsSync = fs.existsSync, homedir = os.homedir } = {}) {
-  const candidates = [
-    path.join(homedir(), '.local', 'bin', 'opencode'),
-    '/opt/homebrew/bin/opencode',
-    '/usr/local/bin/opencode',
-    'opencode',
-  ];
-  for (const bin of candidates) {
-    if (!path.isAbsolute(bin)) return bin;
-    try {
-      if (existsSync(bin)) return bin;
-    } catch {}
-  }
-  return 'opencode';
+export function resolveOpenCodeBinary(opts = {}) {
+  return resolveOpenCodeBinPlatform(opts);
 }
 
 export function readOpenCodeEnabled(stateDir = DEFAULT_STATE_DIR, conversationId = '') {
@@ -1295,20 +1292,10 @@ export function createOpenCodeStudioService({
   };
 
   const shouldQuerySqlite = Boolean(sqliteExecFile || dbPath || execFile === execFileAsync);
-  const effectiveDbPath = dbPath || path.join(homedir(), '.local', 'share', 'opencode', 'opencode.db');
+  const effectiveDbPath = dbPath || resolveOpenCodeDbPath({ homedir, existsSync });
   const dbRunner = sqliteExecFile || execFile;
-  const defaultVerifyPidCommand = async (pid) => {
-    if (!Number.isSafeInteger(pid) || pid <= 1) return '';
-    try {
-      const res = await execFile('ps', ['-p', String(pid), '-o', 'command='], {
-        timeout: 1000,
-        maxBuffer: 16 * 1024,
-      });
-      return (typeof res === 'string' ? res : String(res?.stdout || '')).trim();
-    } catch {
-      return '';
-    }
-  };
+  const useCustomSqliteRunner = Boolean(sqliteExecFile || execFile !== execFileAsync);
+  const defaultVerifyPidCommand = (pid) => readProcessCommandLine(pid, { execFile });
   const effectiveVerifyPidCommand =
     typeof verifyPidCommand === 'function' ? verifyPidCommand : defaultVerifyPidCommand;
   const effectiveKillPid = typeof killPid === 'function' ? killPid : defaultKillPid;
@@ -1330,6 +1317,25 @@ export function createOpenCodeStudioService({
     return 'sqlite3';
   }
 
+  async function runSqliteRows(sql, maxBuffer = 256 * 1024) {
+    if (!useCustomSqliteRunner) {
+      try {
+        return await querySqliteWithNodeBuiltin(effectiveDbPath, sql);
+      } catch (err) {
+        if (err?.code !== 'NODE_SQLITE_UNAVAILABLE') throw err;
+      }
+    }
+    const res = await dbRunner(
+      resolveSqliteBinary(),
+      ['-readonly', '-json', '-cmd', '.timeout 200', effectiveDbPath, sql],
+      { timeout: 1800, maxBuffer }
+    );
+    const out = (typeof res === 'string' ? res : String(res?.stdout || '')).trim();
+    if (!out) return [];
+    const parsed = JSON.parse(out);
+    return Array.isArray(parsed) ? parsed : [];
+  }
+
   async function checkPgrepRunning() {
     const ts = now();
     if (pgrepCache.checkedAt > 0 && ts - pgrepCache.checkedAt < PGREP_CACHE_TTL_MS) {
@@ -1337,18 +1343,7 @@ export function createOpenCodeStudioService({
     }
     if (pgrepCache.inFlight) return pgrepCache.inFlight;
     const task = (async () => {
-      let running = false;
-      try {
-        const res = await execFile('pgrep', ['-f', 'opencode run'], { timeout: 800, maxBuffer: 64 * 1024 });
-        const stdout = typeof res === 'string' ? res : String(res?.stdout || '');
-        const pids = stdout
-          .split(/\r?\n/)
-          .map((line) => Number.parseInt(line.trim(), 10))
-          .filter((pid) => Number.isSafeInteger(pid) && pid > 0 && pid !== currentPid);
-        running = pids.length > 0;
-      } catch {
-        running = false;
-      }
+      const running = await isOpenCodeProcessRunning({ execFile, currentPid });
       pgrepCache.checkedAt = now();
       pgrepCache.running = running;
       return running;
@@ -1369,10 +1364,12 @@ export function createOpenCodeStudioService({
     const task = (async () => {
       const bin = resolveOpenCodeBinary({ existsSync, homedir });
       try {
-        const res = await execFile(bin, ['stats', '--models', '--days', '30', '--json'], {
-          timeout: 5000,
-          maxBuffer: 512 * 1024,
-        });
+        const execOpts = { timeout: 5000, maxBuffer: 512 * 1024 };
+        if (process.platform === 'win32') {
+          execOpts.windowsHide = true;
+          execOpts.shell = needsWindowsShell(bin);
+        }
+        const res = await execFile(bin, ['stats', '--models', '--days', '30', '--json'], execOpts);
         const stdout = typeof res === 'string' ? res : String(res?.stdout || '');
         const parsed = parseOpenCodeStatsJson(stdout);
         if (parsed) {
@@ -1429,7 +1426,6 @@ export function createOpenCodeStudioService({
     if (tasksCache.inFlight) return tasksCache.inFlight;
 
     const task = (async () => {
-      const bin = resolveSqliteBinary();
       const d = new Date(now());
       d.setHours(0, 0, 0, 0);
       const rawMidnight = Math.floor(d.getTime());
@@ -1449,18 +1445,7 @@ export function createOpenCodeStudioService({
         'LIMIT 24;',
       ].join(' ');
       try {
-        const res = await dbRunner(
-          bin,
-          ['-readonly', '-json', '-cmd', '.timeout 200', effectiveDbPath, sql],
-          { timeout: 1800, maxBuffer: 256 * 1024 }
-        );
-        const stdout = typeof res === 'string' ? res : String(res?.stdout || '');
-        const trimmed = stdout.trim();
-        let rows = [];
-        if (trimmed) {
-          const parsed = JSON.parse(trimmed);
-          if (Array.isArray(parsed)) rows = parsed;
-        }
+        const rows = await runSqliteRows(sql, 256 * 1024);
         const todayTokens = rows.length > 0 ? toNonNegInt(rows[0]?.today_tokens) : 0;
         const val = { rows, todayTokens, updatedAt: now() };
         tasksCache.value = val;
@@ -1813,7 +1798,6 @@ export function createOpenCodeStudioService({
       return { ok: false, error: 'session_not_found' };
     }
 
-    const sqliteBinPath = resolveSqliteBinary();
     const sessionSql = [
       'SELECT id, title, directory, model, time_created, time_updated, time_busy, time_idle, idle_outcome',
       'FROM session_v2',
@@ -1822,18 +1806,8 @@ export function createOpenCodeStudioService({
     ].join(' ');
     let sessionRow = null;
     try {
-      const sRes = await dbRunner(
-        sqliteBinPath,
-        ['-readonly', '-json', '-cmd', '.timeout 200', effectiveDbPath, sessionSql],
-        { timeout: 1800, maxBuffer: 64 * 1024 }
-      );
-      const sOut = (typeof sRes === 'string' ? sRes : String(sRes?.stdout || '')).trim();
-      if (sOut) {
-        const parsedRows = JSON.parse(sOut);
-        if (Array.isArray(parsedRows) && isPlainObject(parsedRows[0])) {
-          sessionRow = parsedRows[0];
-        }
-      }
+      const parsedRows = await runSqliteRows(sessionSql, 64 * 1024);
+      if (isPlainObject(parsedRows[0])) sessionRow = parsedRows[0];
     } catch {
       return { ok: false, error: 'session_query_failed' };
     }
@@ -1901,11 +1875,16 @@ export function createOpenCodeStudioService({
     const modelSpec = readOpenCodeModel(stateDir, safeCid).spec;
     const bin = resolveOpenCodeBinary({ existsSync, homedir });
     let child = null;
+    const spawnOpts = { cwd: sessionDir, stdio: ['ignore', 'ignore', 'pipe'] };
+    if (process.platform === 'win32') {
+      spawnOpts.windowsHide = true;
+      spawnOpts.shell = needsWindowsShell(bin);
+    }
     try {
       child = effectiveSpawnProcess(
         bin,
         ['run', '--auto', '-m', modelSpec, '--session', safeSessionId, cleanInstruction],
-        { cwd: sessionDir, stdio: ['ignore', 'ignore', 'pipe'] }
+        spawnOpts
       );
     } catch {
       return { ok: false, error: 'spawn_failed' };
@@ -2127,7 +2106,6 @@ export function createOpenCodeStudioService({
     if (cached && cached.inFlight) return cached.inFlight;
 
     const task = (async () => {
-      const bin = resolveSqliteBinary();
       const sessionSql = [
         'SELECT id, title, directory, model, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, time_created, time_updated, time_busy, time_idle, idle_outcome',
         'FROM session_v2',
@@ -2136,18 +2114,8 @@ export function createOpenCodeStudioService({
       ].join(' ');
       let sessionRow = null;
       try {
-        const sRes = await dbRunner(
-          bin,
-          ['-readonly', '-json', '-cmd', '.timeout 200', effectiveDbPath, sessionSql],
-          { timeout: 1800, maxBuffer: 64 * 1024 }
-        );
-        const sOut = (typeof sRes === 'string' ? sRes : String(sRes?.stdout || '')).trim();
-        if (sOut) {
-          const parsedRows = JSON.parse(sOut);
-          if (Array.isArray(parsedRows) && isPlainObject(parsedRows[0])) {
-            sessionRow = parsedRows[0];
-          }
-        }
+        const parsedRows = await runSqliteRows(sessionSql, 64 * 1024);
+        if (isPlainObject(parsedRows[0])) sessionRow = parsedRows[0];
       } catch {
         return { ok: false, error: 'session_query_failed' };
       }
@@ -2188,16 +2156,7 @@ export function createOpenCodeStudioService({
 
       let partRows = [];
       try {
-        const pRes = await dbRunner(
-          bin,
-          ['-readonly', '-json', '-cmd', '.timeout 200', effectiveDbPath, partsSql],
-          { timeout: 1800, maxBuffer: 512 * 1024 }
-        );
-        const pOut = (typeof pRes === 'string' ? pRes : String(pRes?.stdout || '')).trim();
-        if (pOut) {
-          const parsedParts = JSON.parse(pOut);
-          if (Array.isArray(parsedParts)) partRows = parsedParts;
-        }
+        partRows = await runSqliteRows(partsSql, 512 * 1024);
       } catch {
         if (cached && cached.value) return { ...cached.value, stale: true };
         return { ok: false, error: 'stream_query_failed' };

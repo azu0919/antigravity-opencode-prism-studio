@@ -16,6 +16,7 @@
 <p>
   <img src="https://img.shields.io/badge/Version-1.0.9-0f172a?style=flat-square" alt="Version 1.0.9" />
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-2563eb?style=flat-square" alt="License GPL-3.0-only" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%2010%2F11%20%7C%20Linux-4f46e5?style=flat-square" alt="Platform: macOS, Windows 10/11, Linux" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20%20(22%20rec.)-16a34a?style=flat-square" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/Runtime_Deps-0-0d9488?style=flat-square" alt="Zero Runtime Dependencies" />
 </p>
@@ -31,14 +32,16 @@
 **Antigravity OpenCode Prism Studio** bundles the Obsidian Prism optical UI & motion engine together with OpenCode Studio, WallpaperMachine Scheme 2, and OpenCode master-controller rules/skills/parallel dispatchers into **one single plugin** installed at `~/.gemini/config/plugins/antigravity-opencode-prism-studio`.
 
 > **No separate Obsidian Prism or `opencode-master` install is needed.** One command installs the unified runtime, configures OpenCode (`AGENTS.md`, `agy-fast` MCP, and `@tarquinen/opencode-dcp@latest`), and validates your environment.
+>
+> **Full Windows 10/11 Support (plus macOS & Linux)**: Includes **PowerShell-safe delegation** (`--session` CLI flags with zero bash-only syntax), built-in **`node:sqlite`** on Node.js 22+ LTS (no `sqlite3.exe` needed), and native **Steam Wallpaper Engine** support (including the Windows Scene Engine extension pack) inside Obsidian Prism's Wallpaper panel. `WallpaperMachine` is macOS-only and cleanly skipped on Windows.
 
 ### What Is Included
 
 | Module | Highlights |
 | :--- | :--- |
 | **Ch27 OpenCode Studio** | Native dual-robot collaboration UI with live thinking & coding stream (including Chinese translation) plus mid-run **Steer** and **Stop** controls. |
-| **WallpaperMachine Scheme 2** | Sandboxed WebGL CORS and Retina 2x DPR shim, partial browser-hole clipping, and automatic scene preview fallback. |
-| **OpenCode Master Controller** | Bundled `rules/AGENTS.md`, `skills/delegate/SKILL.md`, `opencode-config/AGENTS.md`, and parallel worker scripts (`scripts/opencode-state.mjs`, `scripts/opencode-parallel.mjs`). |
+| **Cross-Platform Live Wallpapers** | Native **Steam Wallpaper Engine** (including the Windows Scene Engine extension pack) on Windows; macOS-only **WallpaperMachine Scheme 2** (sandboxed WebGL CORS + Retina 2x DPR shim + scene preview fallback); cross-platform partial browser-hole clipping. |
+| **OpenCode Master Controller** | Cross-platform (macOS/Linux zsh/bash & Windows PowerShell) bundled `rules/AGENTS.md`, `skills/delegate/SKILL.md`, `opencode-config/AGENTS.md`, and parallel worker scripts (`scripts/opencode-state.mjs`, `scripts/opencode-parallel.mjs`). |
 | **Obsidian Prism Optical Core** | Zero external runtime dependencies, modular channel architecture, smooth glassmorphic UI, and host-safe CDP rendering. |
 
 ---
@@ -67,7 +70,7 @@
 
 > [!IMPORTANT]
 > **macOS-only prerequisite**: **WallpaperMachine desktop auto-follow** and **sandboxed HTML5 / WebGL / Spine / Live2D web wallpapers** require **macOS (Apple Silicon + macOS 15+)** with open-source [**WallpaperMachine**](https://github.com/MMFoundation/WallpaperMachine/releases) installed (`brew install --cask wallpapermachine` — or let your AI assistant ask and install it automatically via [`docs/AI_INSTALL.md`](./docs/AI_INSTALL.md)) and wallpapers imported into `~/Library/Application Support/WallpaperMachine/Library`.
-> Windows users can still use local image/video wallpapers and Prism's native Steam video/scene capabilities.
+> **Windows 10/11 users**: Skip macOS-only `WallpaperMachine` — Windows natively supports **Steam Wallpaper Engine** (including the Windows Scene Engine extension pack) plus local image/video wallpapers inside Obsidian Prism's Wallpaper panel.
 
 <div align="center">
   <img src="./docs/assets/wallpaper-showcase.png" alt="macOS WallpaperMachine Sandboxed WebGL Wallpaper and Partial Browser-Hole Clipping" width="960" />
@@ -104,7 +107,7 @@ Share this repository URL and [`./docs/AI_INSTALL.md`](./docs/AI_INSTALL.md) wit
 
 ### Option B: Manual CLI Install
 
-Requirements: **Node.js >= 20** (Node 22+ recommended), `git`, and the OpenCode CLI (plus optional `agy-fast` and `ripgrep`).
+Requirements: **Node.js >= 20** (Node 22+ LTS recommended for built-in `node:sqlite` — no `sqlite3.exe` needed on Windows), `git`, and the OpenCode CLI (plus optional `agy-fast` and `ripgrep`). All commands below work natively in macOS/Linux shells and **Windows PowerShell**.
 
 ```bash
 git clone https://github.com/azu0919/antigravity-opencode-prism-studio.git
@@ -124,7 +127,7 @@ Useful flags:
 
 - `node scripts/install-studio.mjs --dry-run` — preview synced files and warnings without writing to disk.
 - `node scripts/install-studio.mjs --skip-opencode` — sync only the Antigravity plugin and skip `~/.config/opencode/`.
-- `node scripts/install-studio.mjs --reload-prism` — send a verified `SIGTERM` only to a running unified studio daemon for clean reload.
+- `node scripts/install-studio.mjs --reload-prism` — send a verified `SIGTERM` only to a running unified studio daemon for clean reload (macOS/Linux; skipped on Windows — restart Antigravity instead).
 - `node scripts/doctor.mjs --json` — emit machine-readable JSON diagnostics.
 
 > All OpenCode config writes are atomic (`tmp` + `rename`). Existing `~/.config/opencode/AGENTS.md` is backed up to `AGENTS.md.bak` before replacement, and `~/.gemini/config/config.json` is **never** modified.

@@ -51,7 +51,7 @@ npm run install-studio
 
 Optional flags if requested by the user:
 - `--skip-opencode`: skip modifying `~/.config/opencode/`.
-- `--reload-prism`: send verified `SIGTERM` to an existing unified studio daemon.
+- `--reload-prism`: send verified `SIGTERM` to an existing unified studio daemon (macOS/Linux; skipped on Windows — restart Antigravity instead).
 
 ### Step 5 — Run Environment Diagnostics
 
@@ -87,6 +87,13 @@ Only run this step on **macOS (`darwin`)**:
      - If Homebrew is not installed, guide the user to download the latest `.dmg` from official releases (`https://github.com/MMFoundation/WallpaperMachine/releases`) and drag `WallpaperMachine.app` into `/Applications` (or download it only with explicit user confirmation).
    - After installation, instruct the user to launch **WallpaperMachine** once and import/subscribe their Steam Workshop or local wallpapers into `~/Library/Application Support/WallpaperMachine/Library` (**never** ask for or handle Steam credentials), then re-run `npm run doctor`.
 3. On Windows/Linux or older/Intel macOS: skip this step cleanly and note that local image/video wallpapers work out of the box.
+
+### Windows Notes
+
+- **Built-in SQLite via Node.js 22+ LTS**: Installing Node.js 22+ LTS provides built-in `node:sqlite` — no need to install `sqlite3.exe`.
+- **Native PowerShell workflow**: Install the OpenCode CLI and run `opencode auth login` directly in PowerShell; `npm run install:dry-run`, `npm run install-studio`, and `npm run doctor` all run natively in PowerShell.
+- **Restart Antigravity after install/update**: Because `--reload-prism` POSIX signal reload is skipped on Windows, restart Antigravity to load the updated plugin.
+- **Wallpapers**: Skip macOS-only `WallpaperMachine` — Windows natively supports **Steam Wallpaper Engine** (including the Windows Scene Engine extension pack) inside Obsidian Prism's Wallpaper panel.
 
 ### Step 6 — Final Handoff to User
 

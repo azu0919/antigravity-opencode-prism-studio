@@ -16,6 +16,7 @@
 <p>
   <img src="https://img.shields.io/badge/Version-1.0.9-0f172a?style=flat-square" alt="Version 1.0.9" />
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-2563eb?style=flat-square" alt="License GPL-3.0-only" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%2010%2F11%20%7C%20Linux-4f46e5?style=flat-square" alt="Platform: macOS, Windows 10/11, Linux" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20%20(22%20rec.)-16a34a?style=flat-square" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/Runtime_Deps-0-0d9488?style=flat-square" alt="Zero Runtime Dependencies" />
 </p>
@@ -30,15 +31,17 @@
 
 **Antigravity OpenCode Prism Studio** 是基于上游 **Obsidian Prism (`v1.0.9`)** 深度整合的 **单一一体化 Antigravity 插件**（安装路径：`~/.gemini/config/plugins/antigravity-opencode-prism-studio`）。
 
-> **无需再单独安装 `obsidian-prism` 或 `opencode-master`** —— 一条命令即可同时获得光学玻璃 UI 套件、内置 OpenCode Studio 实时观测与交互控制面、WallpaperMachine Scheme 2 动态壁纸渲染，以及 OpenCode 主控规则 / 技能 / 并行调度脚本。
+> **无需再单独安装 `obsidian-prism` 或 `opencode-master`** —— 一条命令即可同时获得光学玻璃 UI 套件、内置 OpenCode Studio 实时观测与交互控制面、跨平台动态壁纸渲染，以及 OpenCode 主控规则 / 技能 / 并行调度脚本。
+>
+> **完整支持 Windows 10/11（以及 macOS / Linux）**：Windows 开箱支持 **PowerShell 安全主控调度**（`--session` 参数，零 bash 语法依赖）、Node.js 22+ 内置 **`node:sqlite`**（免装 `sqlite3.exe`），以及 Obsidian Prism 壁纸面板内的 **Steam Wallpaper Engine 原生支持**（含 Windows Scene Engine 场景扩展包）；`WallpaperMachine` 仅限 macOS 专属，Windows 自动跳过。
 
 ### 核心能力一览
 
 | 模块 | 能力说明 |
 | :--- | :--- |
 | **Ch27 OpenCode Studio** | 原生内嵌双机器人协作界面，实时展示 OpenCode 子代理思考流与代码流（支持中文翻译），支持运行中随时 **Steer（纠偏指令）** 与 **Stop（紧急中止）**。 |
-| **WallpaperMachine Scheme 2** | 沙盒化 WebGL CORS 桥接与 Retina 2x DPR 清晰度补丁、局部浏览器开孔裁切（Partial Browser-Hole Clipping）以及场景预览兜底机制。 |
-| **OpenCode 主控编排套件** | 内置 `rules/AGENTS.md`、`skills/delegate/SKILL.md`、`opencode-config/AGENTS.md` 与并行调度脚本 `scripts/opencode-state.mjs` / `scripts/opencode-parallel.mjs`，自动挂载 `agy-fast` MCP 与 `@tarquinen/opencode-dcp@latest`。 |
+| **跨平台动态壁纸引擎** | **Windows** 原生支持 Steam Wallpaper Engine（含 Windows Scene Engine 场景扩展包）与本地视频/图片；**macOS** 专属支持 WallpaperMachine Scheme 2（沙盒化 WebGL CORS + Retina 2x DPR 补丁 + 场景封面回退）；全平台支持局部浏览器开孔裁切。 |
+| **OpenCode 主控编排套件** | 跨平台（macOS/Linux zsh/bash 与 Windows PowerShell 原生兼容）内置 `rules/AGENTS.md`、`skills/delegate/SKILL.md`、`opencode-config/AGENTS.md` 与并行调度脚本 `scripts/opencode-state.mjs` / `scripts/opencode-parallel.mjs`，自动挂载 `agy-fast` MCP 与 `@tarquinen/opencode-dcp@latest`。 |
 | **Obsidian Prism 光学渲染内核** | 完整继承零外部运行期依赖的光学玻璃主题、动画调度、模块按需启停与多语种控制面板。 |
 
 ---
@@ -67,7 +70,7 @@
 
 > [!IMPORTANT]
 > **仅 macOS 专属前提**：**WallpaperMachine 桌面自动跟随** 与 **HTML5 / WebGL / Spine / Live2D 网页动态壁纸沙箱渲染** 仅支持 **macOS（Apple Silicon + macOS 15+）**，使用前需先安装开源应用 [**WallpaperMachine**](https://github.com/MMFoundation/WallpaperMachine/releases)（支持 `brew install --cask wallpapermachine` 一键安装，或在交给 AI 按 [`docs/AI_INSTALL.md`](./docs/AI_INSTALL.md) 安装时由 AI 询问同意后自动帮你装好），并导入 Steam Workshop / 本地壁纸至 `~/Library/Application Support/WallpaperMachine/Library`。
-> Windows 用户可直接使用合体插件自带的本地图片 / 视频壁纸以及 Prism 原生 Steam 场景能力。
+> **Windows 10/11 用户无需安装 WallpaperMachine**：可直接在 Obsidian Prism 壁纸面板中使用原生 **Steam Wallpaper Engine**（含 Windows Scene Engine 场景引擎扩展包）及本地图片 / 视频壁纸。
 
 <div align="center">
   <img src="./docs/assets/wallpaper-showcase.png" alt="macOS WallpaperMachine 沙箱动态壁纸与侧边浏览器局部裁剪" width="960" />
@@ -104,7 +107,7 @@
 
 ### 方式 B：命令行手动安装
 
-要求：**Node.js >= 20**（推荐 Node 22+）、`git`，以及已安装的 OpenCode CLI（可选配合 `agy-fast` 与 `ripgrep`）。
+要求：**Node.js >= 20**（推荐 Node 22+ LTS，自带 `node:sqlite`，Windows 无需额外安装 `sqlite3.exe`）、`git`，以及已安装的 OpenCode CLI（可选配合 `agy-fast` 与 `ripgrep`）。以下命令同时兼容 macOS/Linux 与 **Windows PowerShell**。
 
 ```bash
 git clone https://github.com/azu0919/antigravity-opencode-prism-studio.git
@@ -124,7 +127,7 @@ npm run doctor
 
 - `node scripts/install-studio.mjs --dry-run`：只读演练，不写入任何文件。
 - `node scripts/install-studio.mjs --skip-opencode`：仅同步统一插件，跳过 `~/.config/opencode/` 配置写入。
-- `node scripts/install-studio.mjs --reload-prism`：同步完成后向当前统一插件守护进程安全发送 `SIGTERM` 触发热重载。
+- `node scripts/install-studio.mjs --reload-prism`：同步完成后向当前统一插件守护进程安全发送 `SIGTERM` 触发热重载（仅 macOS/Linux；Windows 安装或更新后直接重启 Antigravity 即可）。
 - `node scripts/doctor.mjs --json`：输出结构化 JSON 诊断报告。
 
 > 安装脚本采用原子写入（先写临时文件再 `rename`），覆盖 `~/.config/opencode/AGENTS.md` 前会自动备份为 `AGENTS.md.bak`，且**绝不修改** `~/.gemini/config/config.json`。

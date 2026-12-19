@@ -5,6 +5,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  resolveOpenCodeCandidates,
+  needsWindowsShell,
+  isAbsolutePlatformPath,
+  hasBuiltinNodeSqliteSync,
+} from '../src/daemon/opencode-platform.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const PLUGIN_DIR_NAME = 'antigravity-opencode-prism-studio';
@@ -20,13 +26,14 @@ function redactHome(text, homeDir) {
   return String(text).split(homeDir).join('~');
 }
 
-function probeCommand(candidates, args = ['--version']) {
+function probeCommand(candidates, args = ['--version'], platform = process.platform) {
   for (const bin of candidates) {
-    if (path.isAbsolute(bin) && !fs.existsSync(bin)) continue;
+    if (isAbsolutePlatformPath(bin) && !fs.existsSync(bin)) continue;
     const res = spawnSync(bin, args, {
       encoding: 'utf8',
       timeout: 5000,
       windowsHide: true,
+      shell: needsWindowsShell(bin, platform),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     if (!res.error && res.status === 0) {
@@ -35,15 +42,6 @@ function probeCommand(candidates, args = ['--version']) {
     }
   }
   return { found: false, bin: '', output: '', fullOutput: '' };
-}
-
-function resolveOpenCodeCandidates(homeDir) {
-  return [
-    path.join(homeDir, '.local', 'bin', 'opencode'),
-    '/opt/homebrew/bin/opencode',
-    '/usr/local/bin/opencode',
-    'opencode',
-  ];
 }
 
 export function runDoctor(opts = {}) {
@@ -61,7 +59,11 @@ export function runDoctor(opts = {}) {
   });
 
   // 2. ripgrep
-  const rg = probeCommand(['rg', '/opt/homebrew/bin/rg', '/usr/local/bin/rg']);
+  const rg = probeCommand(
+    platform === 'win32' ? ['rg.exe', 'rg'] : ['rg', '/opt/homebrew/bin/rg', '/usr/local/bin/rg'],
+    ['--version'],
+    platform
+  );
   checks.push({
     id: 'ripgrep',
     status: rg.found ? 'ok' : 'warn',
@@ -69,15 +71,26 @@ export function runDoctor(opts = {}) {
   });
 
   // 3. sqlite3
-  const sqlite = probeCommand(['sqlite3', '/usr/bin/sqlite3', '/opt/homebrew/bin/sqlite3']);
+  const sqlite = probeCommand(
+    platform === 'win32' ? ['sqlite3.exe', 'sqlite3'] : ['sqlite3', '/usr/bin/sqlite3', '/opt/homebrew/bin/sqlite3'],
+    ['--version'],
+    platform
+  );
+  const builtinSqlite = hasBuiltinNodeSqliteSync();
   checks.push({
     id: 'sqlite3',
-    status: sqlite.found ? 'ok' : 'warn',
-    detail: sqlite.found ? sqlite.output : 'sqlite3 CLI not found (optional fallback; Node 22 node:sqlite is built in)',
+    status: sqlite.found || builtinSqlite ? 'ok' : 'warn',
+    detail: sqlite.found
+      ? builtinSqlite
+        ? `${sqlite.output} (+ built-in node:sqlite available)`
+        : sqlite.output
+      : builtinSqlite
+        ? 'built-in node:sqlite available (sqlite3 CLI optional)'
+        : 'sqlite3 CLI not found and built-in node:sqlite unavailable (upgrade to Node 22+)',
   });
 
   // 4. opencode
-  const opencode = probeCommand(resolveOpenCodeCandidates(homeDir));
+  const opencode = probeCommand(resolveOpenCodeCandidates({ homeDir, platform }), ['--version'], platform);
   checks.push({
     id: 'opencode',
     status: opencode.found ? 'ok' : 'fail',
@@ -94,7 +107,7 @@ export function runDoctor(opts = {}) {
       detail: 'skipped (opencode CLI not installed)',
     });
   } else {
-    const authRes = probeCommand([opencode.bin], ['auth', 'list']);
+    const authRes = probeCommand([opencode.bin], ['auth', 'list'], platform);
     const authText = authRes.fullOutput || '';
     const hasGoogleUltra = /google-ai-plan|google\s*ai|google\s*ultra/i.test(authText);
     checks.push({
@@ -215,7 +228,14 @@ export function runDoctor(opts = {}) {
   }
 
   // 12. wallpaper-machine-library (macOS optional)
-  if (platform !== 'darwin') {
+  if (platform === 'win32') {
+    checks.push({
+      id: 'wallpaper-machine-library',
+      status: 'info',
+      optional: true,
+      detail: 'Steam Wallpaper Engine is supported natively on Windows (WallpaperMachine is macOS-only)',
+    });
+  } else if (platform !== 'darwin') {
     checks.push({
       id: 'wallpaper-machine-library',
       status: 'info',
